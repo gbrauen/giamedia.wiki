@@ -1,0 +1,9 @@
+GIAMedia is a bundle of [Drupal](https://www.drupal.org/) core, modules (with software fixes for a very few of those) and a custom mapping theme to implement a geographic data collection platform that is straightforward for newcomers to geographic information to use. This is intended to support community-engaged teaching, collaborative data collection and for creating geographic narratives, among other possible uses.
+
+GIAMedia is based on Drupal's extensive content management capabilities (structured, extensible multimedia document types, flexible indexing and search capabilities, and other nice features like revision management and upload file auditing) and its developing features for managing geographic locations and creating data feeds for mapping (based on the [Geofield](https://www.drupal.org/project/geofield) module and views).
+
+This repository contains the configuration of a basic GIAMedia site with an uncomplicated data model (site visit documents supporting specification of location, the uploading of media attachments and written descriptions, mainly). This has been used in workshops to train interested people how to setup, run and administer a GIAMedia site. 
+
+This wiki, a work in progress, will contain instructions, descriptions of expected work flows for administering a site like this, and troubleshooting guides. Initially, the focus of these notes will be on running GIAMedia in a "development environment", a website configured within a Virtual Machine running under  [https://www.virtualbox.org/](VirtualBox).
+
+At the time of writing, the configuration created by this repository runs Drupal core v.9. Updates to the configured software versions (see composer.json in the root folder) occur occasionally, based mainly on the scheduling of workshops. Because this is a training device, leaving software updates to be done after workshop installation (as long as the base is not too out of date!) is reasonable.
