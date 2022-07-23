@@ -5,7 +5,10 @@ In this discussion, the problem appears when trying to adjust file permissions _
 
 In the remainder of this note, I will focus on adjusting the permissions of `giamedia/private`. Compared to fixing the permissions for `giamedia/web/sites/default/files`, this avoids the extra complexity that the permissions of all folders in the path must be readable and executable for the contained `files` folder to be appropriately configured as a writable folder.
 
-__Note__: because the solution discussed here affects the permissions flags but does not allow file/folder ownership to be changed, we will solve this by loosening the permissions on folders within the VM. This solution would be __unacceptable on a production web server__ because it could compromise the security of your system. Such a production system is unlikely to be a MacOS-hosted VM, in my experience. For a development system, in which the VM is isolated from the Internet, this solution should be fine.
+__Notes__: 
+- The ```private``` and ```sites/default/files``` folders are special in that Drupal needs to be able to write to these folders to store user uploads to the website. Most other files should not be writable by the ```www-data``` account. All other files under ```giamedia/web``` must be readable (```r--```) by the ```www-data`` account running the web server and all folders under ```giamedia/web``` must be readable and executable (```r-x```) by ```www-data```.
+- Because the solution discussed here affects the permissions flags but does not allow file/folder ownership to be changed, we will solve this by loosening the permissions on folders within the VM. This solution would be __unacceptable on a production web server__ because it could compromise the security of your system. Such a production system is unlikely to be a MacOS-hosted VM, in my experience. For a development system, in which the VM is isolated from the Internet, this solution should be fine.
+- For a general discussion of file and folder permissions for a Drupal installation on a Linux system like the VM we are using for training purposes, see [here](https://www.drupal.org/docs/security-in-drupal/securing-file-permissions-and-ownership).
 
 # Explanation
 Mac OS implements an extended set of flags on files but only some of these appear in the WM `ls` listings. One of these flags "locks" file permissions, preventing user accounts from changing the permissions and ultimately preventing those files from being deleted or modified (accidentally?).
@@ -72,7 +75,7 @@ chflags -R nouchg private
 
 More information on the chflags command can be found [here](https://ss64.com/osx/chflags.html).
 
-Once you have turned off the ```uchg``` flag (```nouchg```) for the private folder and its contents, you can change the folder and file permissions as needed in the Linux shell. Follow the instructions in [the section above](https://github.com/gbrauen/giamedia/wiki/MacOS-host%3A-file-permissions-for-shared-folder-and-files/_edit#adjusting-linux-file-permissions-and-ownership).
+Once you have turned off the ```uchg``` flag (```nouchg```) for the private folder and its contents, you can change the folder and file permissions as needed in the Linux shell. Try following the instructions in [the section above](https://github.com/gbrauen/giamedia/wiki/MacOS-host%3A-file-permissions-for-shared-folder-and-files/_edit#adjusting-linux-file-permissions-and-ownership). If the ```chown``` command does not work then you will need to make the files and folder accessible for "other" users to let the web server write files and folders in ```private```.
 
 The ```chown``` command will not be affected by unsetting the ```uchg``` flag so you will probably have to open up file permissions to all users:
 
