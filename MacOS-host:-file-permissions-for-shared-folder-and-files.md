@@ -82,7 +82,8 @@ The ```chown``` command will not be affected by unsetting the ```uchg``` flag so
 ```
 chmod -R u=rwx,g=rwx,o=rwx private
 ```
-or equivently (and much shorter - see the [```chmod``` documentation](https://www.howtogeek.com/437958/how-to-use-the-chmod-command-on-linux/):
+or equivently (and much shorter - see the [```chmod``` documentation](https://www.howtogeek.com/437958/how-to-use-the-chmod-command-on-linux/)):
 ```
 chmod -R 777 private
 ```
+Again, this would be __insecure on a system visible on the Internet__ and should only be done on a protected system like the VM in our development environments.
