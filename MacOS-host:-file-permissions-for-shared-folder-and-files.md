@@ -54,27 +54,32 @@ chmod -R u=rwx,g=rwx,o= private
 ```
 The first command changes the ownership of the ```private``` folder and, because of the ```-R``` flag ("recursive"), any files and subdirectories inside ```private``` so that the owner is the ```vagrant``` account and the files and folders are assigned to the ```www-data``` group. This command must be preceded by ```sudo`` (or be run by the system administrator) because changing ownership of system resources is always a privileged action.
 
-The second command recursively changes the permissions of the folder ```private```, and any subdirectories and folders it contains, to allow read, write and execute for the ```vagrant``` account and any account included in the ```www-data``` group while blocking all access by other accounts. For more information on these commands, see (here)[https://linuxhandbook.com/linux-file-permissions/], (here)[https://www.howtogeek.com/437958/how-to-use-the-chmod-command-on-linux/] and (here)[https://www.howtogeek.com/438435/how-to-use-the-chown-command-on-linux/]. The second command above assumes that you are running it while using the ```vagrant``` account and the first command ensure that account owns the file. If this is not the case, you likely need to add ```sudo``` to the front of that command as well.
+The second command recursively changes the permissions of the folder ```private```, and any subdirectories and folders it contains, to allow read, write and execute for the ```vagrant``` account and any account included in the ```www-data``` group while blocking all access by other accounts. For more information on these commands, see [here](https://linuxhandbook.com/linux-file-permissions/), [here](https://www.howtogeek.com/437958/how-to-use-the-chmod-command-on-linux/) and [here](https://www.howtogeek.com/438435/how-to-use-the-chown-command-on-linux/). The second command above assumes that you are running it while using the ```vagrant``` account and the first command ensures that account owns the file. If this is not the case, you likely need to add ```sudo``` to the front of the second command as well.
 
 Now, if the above commands __did not change the file permissions and ownership__, then you need to make the MacOS host allow the files to be changed.
 
-## Turning off MacOS uchg flags
+## Turning off MacOS ```uchg``` flags
 
- we were using the other day. One of these flags "uchg" (standing for some variation of "unchanging") means the file's permissions are immutable and won't be changed by user commands. There is a command to unset the uchg flag which would then allow the files permissions to be changed.
+Although the previous commands to examine the file ownership and permissions were run from the Linux shell, we now need to run commands in the MacOS shell itself. Open a terminal window and change directories to get into the shared ```giamedia``` folder. Even in the MacOS shell, the ```ls``` command will only show some of the flags on a file. In general, the display will look exactly the same or very similar to the file displays shown above for the Linux shell. However, if you were unable to change permissions and ownership, it is __very likely that the ```uchg``` flag has been set__ on the files with which you are working. 
 
-Some discussion [here](https://stackoverflow.com/a/17255520). See the answer linked directly that suggests using the Mac Finder to change permissions. A comment below that answer suggests use of a terminal command to make the file "not be unchangeable" (love the double negative!). This may be more useful.
+The ```uchg``` (standing for some variation of "unchanging") flag means the file's permissions are immutable and won't be changed by user commands. There is a command to unset the ```uchg``` flag which would then allow the file permissions to be changed. See discussion [here](https://stackoverflow.com/a/17255520), suggesting the use of the Mac Finder to change permissions (although this did not work for me and would be clunky, if it did), but also a comment below that answer suggesting use of a terminal command to make the file "not be unchangeable" (love the double negative!). The terminal command seems more useful.
+
+In the terminal, from within the ```giamedia``` folder, run the command
 
 ```
-chflags nouchg <file>
+chflags -R nouchg private
 ```
 
 More information on the chflags command can be found [here](https://ss64.com/osx/chflags.html).
 
-IF THIS WORKED, the complete answer to make the private folder writable for Drupal would be:
+Once you have turned off the ```uchg``` flag (```nouchg```) for the private folder and its contents, you can change the folder and file permissions as needed in the Linux shell. Follow the instructions in [the section above](https://github.com/gbrauen/giamedia/wiki/MacOS-host%3A-file-permissions-for-shared-folder-and-files/_edit#adjusting-linux-file-permissions-and-ownership).
 
-cd giamedia
-chflags nouchg private
-sudo chown -R vagant:www-data private
-sudo chmod -R u=rwx,g=rwx,o= private
+The ```chown``` command will not be affected by unsetting the ```uchg``` flag so you will probably have to open up file permissions to all users:
 
-At this point, "ls -l" should show updated folder ownership and permissions "rwxrwx---". Drupal's status report should no longer complain about the folder being unwritable.
+```
+chmod -R u=rwx,g=rwx,o=rwx private
+```
+or equivently (and much shorter - see the [```chmod``` documentation](https://www.howtogeek.com/437958/how-to-use-the-chmod-command-on-linux/):
+```
+chmod -R 777 private
+```
